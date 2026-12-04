@@ -584,7 +584,7 @@ cp -r linux-profile/ /root
 cd "/root"
 create_rootdir "/root/.config/fastfetch"
 create_rootdir "/root/.vim/colors"
-create_rootdir "${_homedir}/.ssh"
+create_rootdir "/root/.ssh"
 create_rootlink "../linux-profile/conf/authorized_keys" ".ssh/authorized_keys"
 create_rootlink "../linux-profile/conf/ssh-config" ".ssh/config"
 create_rootlink "linux-profile/conf/bashrc" ".bashrc"
