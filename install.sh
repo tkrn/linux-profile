@@ -312,7 +312,10 @@ create_userdir () {
 }
 
 create_rootdir () {
-  local _owner _group _mode _created=false
+  local _owner _group _mode _expected_mode=775 _created=false
+  if [ "$1" = "/root/.ssh" ]; then
+    _expected_mode=700
+  fi
   if [ -d "$1" ]; then
     echo "Root directory already exists: $1"
   else
@@ -337,13 +340,13 @@ create_rootdir () {
   else
     echo "Ownership is correct for $1: root:root"
   fi
-  if [ "$_truenas" != true ] && [ "$_mode" != 775 ]; then
-    _yellow "Correcting permissions of $1 from ${_mode} to 775"
-    if ! chmod 775 "$1"; then
+  if { [ "$_truenas" != true ] || [ "$_expected_mode" = 700 ]; } && [ "$_mode" != "$_expected_mode" ]; then
+    _yellow "Correcting permissions of $1 from ${_mode} to ${_expected_mode}"
+    if ! chmod "$_expected_mode" "$1"; then
       _red "Failed to set permissions on root directory: $1"
       return 1
     fi
-  elif [ "$_truenas" != true ]; then
+  elif [ "$_truenas" != true ] || [ "$_expected_mode" = 700 ]; then
     echo "Permissions are correct for $1: ${_mode}"
   else
     echo "Skipping permission-mode check on TrueNAS for $1"
